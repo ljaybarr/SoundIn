@@ -1,6 +1,7 @@
 package com.example.soundin.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -10,10 +11,12 @@ import com.example.soundin.ui.screens.LoginScreen
 import com.example.soundin.ui.screens.MainScreen
 import com.example.soundin.ui.screens.PlaylistDetailScreen
 import com.example.soundin.ui.screens.RegisterScreen
+import com.example.soundin.viewModel.UserSessionViewModel
 
 @Composable
 fun SoundInNavGraph(
     navController: NavHostController,
+    sessionViewModel: UserSessionViewModel
 ) {
     NavHost(
         navController = navController,
@@ -24,6 +27,7 @@ fun SoundInNavGraph(
                 onNavigateToRegister = {
                     navController.navigate(SoundInRoutes.REGISTER)
                 },
+                sessionViewModel = sessionViewModel,
                 onLoginSuccess = {
                     navController.navigate(SoundInRoutes.MAIN)
                 }
@@ -39,7 +43,18 @@ fun SoundInNavGraph(
             )
         }
         composable(SoundInRoutes.MAIN) {
-            MainScreen()
+            MainScreen(
+                sessionViewModel = sessionViewModel,
+                onLogout = {
+                    sessionViewModel.logout()
+                    navController.navigate(SoundInRoutes.LOGIN){
+                        popUpTo(SoundInRoutes.MAIN) {inclusive = true}
+                    }
+                },
+                onNavigateToPlaylistDetail = {playlist ->
+                    navController.navigate("playlistDetail/{playlistId}")
+                }
+            )
         }
         composable(
             SoundInRoutes.PLAYLIST_DETAIL,

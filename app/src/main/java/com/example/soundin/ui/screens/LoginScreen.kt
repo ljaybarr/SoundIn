@@ -49,12 +49,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.soundin.R
 import com.example.soundin.viewModel.LoginViewModel
+import com.example.soundin.viewModel.UserSessionViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel = viewModel(),
+    sessionViewModel: UserSessionViewModel,
     onNavigateToRegister: () -> Unit,
     onLoginSuccess: () -> Unit
 ) {
@@ -87,21 +89,24 @@ fun LoginScreen(
             rememberSession = rememberSession,
             emailError = emailError,
             passwordError = passwordError,
-            onEmailChanged = viewModel :: onEmailChanged,
-            onPasswordChanged = viewModel :: onPasswordChanged,
-            onRememberSessionChanged = viewModel :: onRememberSessionChanged,
+            onEmailChanged = viewModel::onEmailChanged,
+            onPasswordChanged = viewModel::onPasswordChanged,
+            onRememberSessionChanged = viewModel::onRememberSessionChanged,
             onLoginClick = {
                 val isValid = viewModel.validateAndLogin()
                 scope.launch {
                     if (isValid) {
                         snackbarHostState.showSnackbar(
                             message = "Welcome to SoundIn",
-                            actionLabel = "Dismiss")
+                            actionLabel = "Dismiss"
+                        )
+                        sessionViewModel.login(name = "John Doe", email = email)
                         onLoginSuccess()
                     } else {
                         snackbarHostState.showSnackbar(
                             message = "Please review the marked fields",
-                            actionLabel = "Dismiss")
+                            actionLabel = "Dismiss"
+                        )
                     }
                 }
             },
@@ -152,12 +157,12 @@ fun LoginContent(
         // Email field
         OutlinedTextField(
             value = email,
-            onValueChange = {onEmailChanged(it)},
-            label = {Text ("Email Address")},
+            onValueChange = { onEmailChanged(it) },
+            label = { Text("Email Address") },
             isError = emailError,
             supportingText = {
                 if (emailError) {
-                    Text ("Email is invalid")
+                    Text("Email is invalid")
                 }
             },
             keyboardOptions = KeyboardOptions(
@@ -169,28 +174,28 @@ fun LoginContent(
         // Password field
         OutlinedTextField(
             value = password,
-            onValueChange = {onPasswordChanged(it)},
-            label = {Text("Password")},
+            onValueChange = { onPasswordChanged(it) },
+            label = { Text("Password") },
             isError = passwordError,
             supportingText = {
                 if (passwordError) {
                     Text("Minimum 6 characters")
                 }
             },
-            visualTransformation = if (passwordVisible){
+            visualTransformation = if (passwordVisible) {
                 VisualTransformation.None
             } else {
                 PasswordVisualTransformation()
             },
             trailingIcon = {
-                IconButton(onClick = {passwordVisible = !passwordVisible}){
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
-                        imageVector = if(passwordVisible){
+                        imageVector = if (passwordVisible) {
                             Icons.Default.Visibility
-                        } else{
+                        } else {
                             Icons.Default.VisibilityOff
                         },
-                        contentDescription = if(passwordVisible) "Hide password" else "Show password"
+                        contentDescription = if (passwordVisible) "Hide password" else "Show password"
                     )
                 }
             },
@@ -206,20 +211,20 @@ fun LoginContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Text(
                 text = "Remember Session",
                 style = MaterialTheme.typography.bodyMedium
             )
             Switch(
                 checked = rememberSession,
-                onCheckedChange = {onRememberSessionChanged(it)}
+                onCheckedChange = { onRememberSessionChanged(it) }
             )
         } // end Row rememberSession
         // Login Button with validations
         Spacer(modifier = Modifier.height(16.dp))
         Button(
-            onClick = {onLoginClick()},
+            onClick = { onLoginClick() },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium
 

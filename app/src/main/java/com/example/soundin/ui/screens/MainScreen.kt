@@ -18,11 +18,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.savedstate.savedState
+import com.example.soundin.models.Playlist
 import com.example.soundin.ui.components.BottomNavigationBar
 import com.example.soundin.ui.navigation.SoundInRoutes
+import com.example.soundin.viewModel.UserSessionViewModel
 
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    sessionViewModel: UserSessionViewModel,
+    onLogout: () -> Unit,
+    onNavigateToPlaylistDetail: (Playlist) -> Unit
+) {
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
@@ -49,9 +55,14 @@ fun MainScreen() {
             startDestination = SoundInRoutes.LIBRARY,
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable (SoundInRoutes.LIBRARY){ LibraryScreen() }
-            composable (SoundInRoutes.SEARCH){ SearchScreen() }
-            composable (SoundInRoutes.PROFILE){ ProfileScreen() }
+            composable(SoundInRoutes.LIBRARY) { LibraryScreen() }
+            composable(SoundInRoutes.SEARCH) { SearchScreen() }
+            composable(SoundInRoutes.PROFILE) {
+                ProfileScreen(
+                    sessionViewModel = sessionViewModel,
+                    onLogout = onLogout
+                )
+            }
         }
     }
 }
