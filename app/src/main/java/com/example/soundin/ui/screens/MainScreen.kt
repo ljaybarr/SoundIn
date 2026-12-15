@@ -58,7 +58,9 @@ fun MainScreen(
             composable(SoundInRoutes.LIBRARY) { LibraryScreen(
                 onNavigateToPlaylistDetail = onNavigateToPlaylistDetail
             ) }
-            composable(SoundInRoutes.SEARCH) { SearchScreen() }
+            composable(SoundInRoutes.SEARCH) { SearchScreen(
+                onNavigateToPlaylistDetail = onNavigateToPlaylistDetail
+            ) }
             composable(SoundInRoutes.PROFILE) {
                 ProfileScreen(
                     sessionViewModel = sessionViewModel,
