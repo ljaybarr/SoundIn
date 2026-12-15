@@ -55,7 +55,9 @@ fun MainScreen(
             startDestination = SoundInRoutes.LIBRARY,
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable(SoundInRoutes.LIBRARY) { LibraryScreen() }
+            composable(SoundInRoutes.LIBRARY) { LibraryScreen(
+                onNavigateToPlaylistDetail = onNavigateToPlaylistDetail
+            ) }
             composable(SoundInRoutes.SEARCH) { SearchScreen() }
             composable(SoundInRoutes.PROFILE) {
                 ProfileScreen(

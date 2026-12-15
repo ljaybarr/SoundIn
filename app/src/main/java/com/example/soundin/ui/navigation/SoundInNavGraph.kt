@@ -52,7 +52,7 @@ fun SoundInNavGraph(
                     }
                 },
                 onNavigateToPlaylistDetail = {playlist ->
-                    navController.navigate("playlistDetail/{playlistId}")
+                    navController.navigate("playlistDetail/${playlist.id}")
                 }
             )
         }
